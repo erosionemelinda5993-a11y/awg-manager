@@ -12,6 +12,7 @@ afterEach(() => {
 
 describe('переведённые компоненты перерисовываются при смене языка', () => {
 	it('LoginForm', () => {
+		locale.set('ru');
 		render(LoginForm);
 		expect(screen.getByRole('button', { name: 'Войти' })).toBeTruthy();
 		expect(screen.getByLabelText('Логин')).toBeTruthy();
@@ -27,6 +28,7 @@ describe('переведённые компоненты перерисовыва
 	});
 
 	it('ConfirmModal: дефолтные подписи следуют языку, переданные — нет', () => {
+		locale.set('ru');
 		const props = { open: true, title: 'T', message: 'M', onConfirm: () => {}, onClose: () => {} };
 		render(ConfirmModal, { props });
 		render(ConfirmModal, { props: { ...props, confirmLabel: 'Сбросить' } });

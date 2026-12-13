@@ -1,13 +1,13 @@
 # AWG Manager
 
-> [Russian](README.md)
+> [简体中文](README.md) · [Русский](README.ru.md)
 
 > A web interface for managing AmneziaWG VPN tunnels on Keenetic routers.
 Experimental support for Sing-box has been added (vless tcp, hysteria, trojan, etc.)
 
 > **Disclaimer:** AWG Manager is an independent open-source project, not affiliated with [Amnezia.org](https://amnezia.org) or [SagerNet](https://github.com/SagerNet/sing-box) (Sing-box), and is not an official product of either. The program is in a state of perpetual BETA.
 
-![awgm-showcase](https://raw.githubusercontent.com/hoaxisr/awg-manager/develop/scripts/dev/awgm-showcase.webp)
+![awgm-showcase](scripts/dev/awgm-showcase.webp)
 
 ---
 
@@ -30,20 +30,16 @@ Experimental support for Sing-box has been added (vless tcp, hysteria, trojan, e
 
 ---
 
-## Installation (stable version)
+## Installation (Chinese fork)
 
-curl is not required — the installation uses the built-in busybox wget (useful on devices with little internal storage):
+This fork installs from its own GitHub Releases. curl is needed, since GitHub is HTTPS-only and the firmware's busybox wget may not support it:
 
 ```sh
-opkg update && opkg upgrade
-wget -qO- http://repo.hoaxisr.ru/install.sh | sh
+opkg update && opkg install curl
+curl -sL https://raw.githubusercontent.com/erosionemelinda5993-a11y/awg-manager/develop/scripts/install.sh | sh
 ```
 
-Alternative via GitHub (HTTPS): curl is needed, since the firmware's busybox wget may not support HTTPS:
-```sh
-opkg install curl
-curl -sL https://raw.githubusercontent.com/hoaxisr/awg-manager/develop/scripts/install.sh | sh
-```
+Do not use the upstream `repo.hoaxisr.ru` source: it installs the Russian original and `opkg upgrade` would overwrite this fork. The in-panel update check also points at this fork's Releases.
 
 After installation, the web interface is available at the router's address, usually on port 2222.
 
@@ -121,4 +117,4 @@ Another way to manage an AmneziaWG server - https://github.com/pumbaX/awg-multi-
 
 Docker image of an AmneziaWG server - https://github.com/AYastrebov/docker-amneziawg
 
-Project documentation - https://awgm.hoaxisr.ru/install/
+Chinese documentation: [docs/](docs/) · Upstream documentation (Russian): https://awgm.hoaxisr.ru/install/

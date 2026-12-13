@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.22.0-zh.1] - 2026-12-13
+
+中文 fork 首个发布版，基于上游 develop 分支 beede13（2.22.0 之后，含下方 Unreleased 的上游改动）。
+
+### 新增
+
+- **简体中文界面**：新增 zh-CN 语言包（主界面与 AWGM Route 子界面），设为默认语言；俄语、英语仍可在登录页和设置中切换。
+- **中文 README 与仓库内文档**：安装、快速上手、常见问题、故障排查译入 `docs/`，不再只指向站外俄语文档站。
+
+### 变更
+
+- **安装方式**：`scripts/install.sh` 改为从中文 fork 的 GitHub Release 下载 ipk 安装，并停用上游软件源配置，防止 `opkg upgrade` 把中文版覆盖回俄语原版。
+- **面板内更新**：更新检查改指中文 fork 的 GitHub Release；firc、awgmautolist 等与语言无关的组件仍从上游仓库下载。
+
 ## [Unreleased]
 
 ### Добавлено

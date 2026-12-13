@@ -19,17 +19,17 @@ describe('locale', () => {
 		localStorage.clear();
 	});
 
-	it('по умолчанию русский', async () => {
+	it('по умолчанию китайский (форк)', async () => {
 		const { locale, m } = await loadI18n();
-		expect(locale.current).toBe('ru');
-		expect(m.common_cancel()).toBe('Отмена');
+		expect(locale.current).toBe('zh-CN');
+		expect(m.common_cancel()).toBe('取消');
 	});
 
 	it('язык браузера не учитывается — только ручной выбор', async () => {
 		setBrowserLanguages(['en-US', 'en']);
 		const { locale, m } = await loadI18n();
-		expect(locale.current).toBe('ru');
-		expect(m.common_cancel()).toBe('Отмена');
+		expect(locale.current).toBe('zh-CN');
+		expect(m.common_cancel()).toBe('取消');
 		expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 	});
 
@@ -43,7 +43,7 @@ describe('locale', () => {
 	it('мусор в localStorage игнорируется', async () => {
 		localStorage.setItem(STORAGE_KEY, 'klingon');
 		const { locale } = await loadI18n();
-		expect(locale.current).toBe('ru');
+		expect(locale.current).toBe('zh-CN');
 	});
 
 	it('set() переключает сообщения без перезагрузки и запоминает выбор', async () => {
@@ -66,7 +66,7 @@ describe('locale', () => {
 		const { locale } = await loadI18n();
 		// @ts-expect-error проверяем защиту от значений вне списка
 		locale.set('de');
-		expect(locale.current).toBe('ru');
+		expect(locale.current).toBe('zh-CN');
 		expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 	});
 
@@ -79,7 +79,7 @@ describe('locale', () => {
 		});
 		try {
 			const { locale, m } = await loadI18n();
-			expect(locale.current).toBe('ru');
+			expect(locale.current).toBe('zh-CN');
 			locale.set('en');
 			expect(m.common_cancel()).toBe('Cancel');
 		} finally {
@@ -94,9 +94,11 @@ describe('формат даты и времени', () => {
 		localStorage.clear();
 	});
 
-	it('«авто»: ru-RU в русском интерфейсе, по браузеру — в английском', async () => {
+	it('«авто»: zh-CN в китайском интерфейсе, ru-RU в русском, по браузеру — в английском', async () => {
 		setBrowserLanguages(['en-US', 'en']);
 		const { locale, formatLocale } = await loadI18n();
+		expect(formatLocale()).toBe('zh-CN');
+		locale.set('ru');
 		expect(formatLocale()).toBe('ru-RU');
 		locale.set('en');
 		expect(formatLocale()).toBe('en-US');

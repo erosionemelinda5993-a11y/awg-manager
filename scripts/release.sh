@@ -173,7 +173,7 @@ print_summary() {
 
     echo ""
     echo -e "${BOLD}GitHub Release:${NC}"
-    echo "  https://github.com/hoaxisr/awg-manager/releases/tag/v${NEW_VERSION}"
+    echo "  https://github.com/erosionemelinda5993-a11y/awg-manager/releases/tag/v${NEW_VERSION}"
     echo ""
 }
 

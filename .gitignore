@@ -39,8 +39,7 @@ frontend/static/openapi.yaml
 frontend/src/lib/paraglide/
 yarn.lock
 
-# Planning & docs (internal only)
-docs/
+# Planning (internal only); docs/ — китайская документация форка, трекается
 .planning/
 tree.md
 pub.md

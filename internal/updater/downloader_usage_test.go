@@ -71,14 +71,11 @@ func (f *fakeDownloader) DownloadFile(ctx context.Context, req downloader.FileRe
 }
 
 func TestCheckWithDownloader_UsesDownloaderRequest(t *testing.T) {
-	arch := archSuffix()
-	ipkName := "awg-manager_9.9.9_" + arch + "-kn.ipk"
-	packages := "Package: awg-manager\nVersion: 9.9.9\nFilename: " + ipkName + "\n"
 	var seen downloader.Request
 	dl := &fakeDownloader{
 		readAllFn: func(_ context.Context, req downloader.Request) ([]byte, downloader.ResponseMeta, error) {
 			seen = req
-			return gzipBytes(t, packages), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
+			return []byte(githubReleaseJSON("9.9.9")), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
 		},
 	}
 

@@ -11,8 +11,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export const paraglideOptions = {
 	project: `${root}project.inlang`,
 	outdir: `${root}src/lib/paraglide`,
-	// Ручной выбор пользователя → русский. Язык браузера не учитываем: по
-	// умолчанию интерфейс русский, как и раньше. Без префиксов в URL и без cookie.
+	// Ручной выбор пользователя → baseLocale. Язык браузера не учитываем:
+	// китайский форк по умолчанию показывает zh-CN (см. detectLocale в
+	// src/lib/i18n/locale.svelte.ts, он перекрывает getLocale рантайма).
+	// Без префиксов в URL и без cookie.
 	strategy: ['localStorage', 'baseLocale'],
 	localStorageKey: 'awg-manager-locale',
 	emitReadme: false,

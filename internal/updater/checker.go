@@ -54,35 +54,14 @@ func versionComparator(channel string) func(a, b string) int {
 	return semver.Compare
 }
 
-// checkWithDownloader queries the entware repo's Packages.gz for the latest
-// awg-manager version and returns update info including the .ipk download URL
-// if a newer version is available.
-// stats — заголовки анонимной статистики (Service.statsHeaders), nil — без них.
+// checkWithDownloader проверяет обновление панели. Китайский форк:
+// источник — GitHub Release форка (см. github_fork.go), а не upstream
+// entware-репозиторий, иначе обновление заменило бы китайскую сборку
+// русской. Канал и заголовки статистики форку не нужны: релизный поток
+// один, статистику на api.github.com не шлём.
 func checkWithDownloader(ctx context.Context, currentVersion, channel string, dl Downloader, stats http.Header) *UpdateInfo {
-	info := &UpdateInfo{
-		CurrentVersion: currentVersion,
-		CheckedAt:      time.Now(),
-	}
-
-	cmp := versionComparator(channel)
-	base := channelBaseURL(channel)
-	archDir := archSuffixToRepoDir(archSuffix())
-	pkgsURL := fmt.Sprintf("%s/%s/Packages.gz", base, archDir)
-
-	pkg, err := fetchLatestPackageWithDownloader(ctx, dl, pkgsURL, pkgName, cmp, stats)
-	if err != nil {
-		info.Error = fmt.Sprintf("entware repo: %s", err)
-		return info
-	}
-
-	if cmp(currentVersion, pkg.Version) >= 0 {
-		return info
-	}
-
-	info.Available = true
-	info.LatestVersion = pkg.Version
-	info.DownloadURL = fmt.Sprintf("%s/%s/%s", base, archDir, pkg.Filename)
-	info.SHA256 = pkg.SHA256
+	info := checkForkRelease(ctx, currentVersion, dl)
+	info.CheckedAt = time.Now()
 	return info
 }
 

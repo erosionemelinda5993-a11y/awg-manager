@@ -22,7 +22,7 @@ func newStatsTestService(t *testing.T, enabled bool) (*Service, *[]downloader.Re
 	s.SetDownloader(&fakeDownloader{
 		readAllFn: func(_ context.Context, req downloader.Request) ([]byte, downloader.ResponseMeta, error) {
 			seen = append(seen, req)
-			return gzipBytes(t, "Package: awg-manager\nVersion: 1.0.0\nFilename: x.ipk\n"), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
+			return []byte(githubReleaseJSON("1.0.0")), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
 		},
 	})
 	s.SetFeatures(func() Features {
@@ -31,35 +31,25 @@ func newStatsTestService(t *testing.T, enabled bool) (*Service, *[]downloader.Re
 	return s, &seen
 }
 
-// Запрос Packages.gz несёт ID и флаги; ID один и тот же между проверками.
-func TestStats_HeadersOnPackagesCheck(t *testing.T) {
+// Китайский форк: проверка обновлений ходит на api.github.com, заголовки
+// анонимной статистики туда не отправляются даже при включённой статистике.
+func TestStats_NotSentToGitHubForkCheck(t *testing.T) {
 	s, seen := newStatsTestService(t, true)
 	s.CheckNow(context.Background())
 	s.CheckNow(context.Background())
 	if len(*seen) != 2 {
 		t.Fatalf("запросов %d, want 2", len(*seen))
 	}
-	first, second := (*seen)[0].Headers, (*seen)[1].Headers
-	id := first.Get(headerInstance)
-	if len(id) != 32 {
-		t.Fatalf("ID = %q", id)
-	}
-	if second.Get(headerInstance) != id {
-		t.Fatalf("ID сменился: %q → %q", id, second.Get(headerInstance))
-	}
-	if got := first.Get(headerFeatures); got != "sb-policy-tun,dnsroute,deviceproxy" {
-		t.Fatalf("features = %q", got)
-	}
-}
-
-func TestStats_DisabledSendsNothing(t *testing.T) {
-	s, seen := newStatsTestService(t, false)
-	s.CheckNow(context.Background())
-	if len(*seen) != 1 {
-		t.Fatalf("запросов %d, want 1", len(*seen))
-	}
-	if h := (*seen)[0].Headers; h != nil {
-		t.Fatalf("при выключенной статистике ушли заголовки: %v", h)
+	for i, req := range *seen {
+		if req.URL != forkReleaseAPIURL {
+			t.Fatalf("запрос %d URL = %q, want %q", i, req.URL, forkReleaseAPIURL)
+		}
+		if got := req.Headers.Get(headerInstance); got != "" {
+			t.Fatalf("запрос %d: instance ID утёк на GitHub: %q", i, got)
+		}
+		if got := req.Headers.Get(headerFeatures); got != "" {
+			t.Fatalf("запрос %d: features утекли на GitHub: %q", i, got)
+		}
 	}
 }
 

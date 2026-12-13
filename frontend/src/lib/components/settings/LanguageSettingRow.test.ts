@@ -10,6 +10,7 @@ afterEach(() => {
 
 describe('LanguageSettingRow', () => {
 	it('показывает текущий язык и переключает на английский', async () => {
+		locale.set('ru');
 		render(LanguageSettingRow);
 
 		const ru = screen.getByRole('button', { name: 'Русский' });

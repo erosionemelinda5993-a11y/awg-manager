@@ -10,10 +10,10 @@ SCHEMA=$(sed -n 's/.*"schemaVersion"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\
 [ "${SCHEMA:-0}" -ge 42 ] && exit 0
 
 echo ""
-echo "awg-manager: настройки старше 2.22.0 (схема ${SCHEMA:-нет}, нужна 42)."
-echo "Сначала обновитесь до 2.22.0 и запустите её хотя бы раз:"
+echo "awg-manager：现有设置早于 2.22.0（架构版本 ${SCHEMA:-无}，需要 42）。"
+echo "请先升级到 2.22.0 并至少运行一次（一次性迁移，可用上游原版包）："
 echo "  opkg install https://github.com/hoaxisr/awg-manager/releases/download/v2.22.0/awg-manager_2.22.0_@ARCH@-kn.ipk"
-echo "Затем повторите установку этой версии."
+echo "然后重新安装本中文版。"
 echo ""
 # prerm старой версии уже остановил демон, а отката opkg не делает:
 # файлы старой версии на месте, запускаем её обратно.

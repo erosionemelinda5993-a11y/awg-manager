@@ -12,14 +12,11 @@ import (
 	"github.com/hoaxisr/awg-manager/internal/sys/appver"
 )
 
-// changelogURLForChannel возвращает URL CHANGELOG.md для канала. develop
-// отдаётся из /develop. База берётся из entwareRepoURL (переопределяема в
-// тестах), чтобы остаться согласованной с Packages.gz.
+// changelogURLForChannel возвращает URL CHANGELOG.md. Китайский форк:
+// changelog берётся из репозитория форка (ветка develop) для любого
+// канала — upstream entware-репозиторий описывает русскую сборку.
 func changelogURLForChannel(channel string) string {
-	if channel == channelDevelop {
-		return entwareRepoURL + "/develop/CHANGELOG.md"
-	}
-	return entwareRepoURL + "/CHANGELOG.md"
+	return forkChangelogURL
 }
 
 // changelogFetcher pulls the monolithic CHANGELOG.md, parses it, and

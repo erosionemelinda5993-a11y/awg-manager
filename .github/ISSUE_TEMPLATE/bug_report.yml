@@ -1,88 +1,89 @@
-name: "🐞 Bug Report"
-description: Создайте репорт для исправления найденных ошибок.
+name: "🐞 Bug 报告"
+description: 提交错误报告，帮助修复问题。
 title: "[BUG]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        ## ⚠️ **ВАЖНО — ПРОЧТИТЕ ПЕРЕД ОТПРАВКОЙ**  
-        - 🔍 **Поиск по архиву:** Перед созданием Issue проверьте, не заявляли ли об этой ошибке ранее в [закрытых задачах](https://github.com/hoaxisr/awg-manager/issues?q=is%3Aissue+is%3Aclosed). Если нашли совпадение, добавьте комментарий туда вместо создания нового репорта.  
-        - 📜 **Документация проекта:** Возможно, решение вашей проблемы уже описано в разделах [Частые вопросы](https://awgm.hoaxisr.ru/faq/) или [Решение проблем](https://awgm.hoaxisr.ru/troubleshooting/).
+        ## ⚠️ **重要 — 提交前请先阅读**
+        - 🔍 **先搜索已有记录：** 创建 Issue 前，请先在[已关闭的 Issue](https://github.com/erosionemelinda5993-a11y/awg-manager/issues?q=is%3Aissue+is%3Aclosed)中确认是否有人报告过相同问题。如有，请在原 Issue 下补充评论，不要重复创建。
+        - 📜 **项目文档：** 问题可能已在[常见问题](https://github.com/erosionemelinda5993-a11y/awg-manager/blob/develop/docs/faq.md)或[故障排查](https://github.com/erosionemelinda5993-a11y/awg-manager/blob/develop/docs/troubleshooting.md)中说明。
+        - 🌐 **中文版问题 vs 上游问题：** 界面翻译、中文版安装/更新问题请在本仓库报告；功能本身的缺陷也可以先到[上游仓库](https://github.com/hoaxisr/awg-manager/issues)确认是否已知。
 
-        Спасибо, что помогаете улучшать проект! Пожалуйста, укажите как можно больше деталей, чтобы мы могли оперативно исправить ошибку.
+        感谢你帮助改进项目！请尽量提供详细信息，以便快速定位问题。
 
   - type: input
     id: guidelines
     attributes:
-      label: ✅ Вы прочитали и поняли инструкции выше?
-      placeholder: "Да"
+      label: ✅ 你已阅读并理解上面的说明吗？
+      placeholder: "是"
     validations:
       required: true
 
   - type: textarea
     id: description
     attributes:
-      label: "🔍 Описание ошибки"
-      description: Необходимо очень подробно описать, что не работает, работает не так, как ожидается, или сломано.
-      placeholder: Описание должно однозначно дать понять, о каком функционале идет речь.
+      label: "🔍 错误描述"
+      description: 请详细描述什么功能不工作、行为与预期不符或已损坏。
+      placeholder: 描述应能明确指出涉及哪个功能。
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: "👣 Шаги для воспроизведения"
-      description: Опишите, что нужно сделать, чтобы получить такую ошибку или поведение программы.
+      label: "👣 复现步骤"
+      description: 描述需要做哪些操作才能触发该错误或行为。
       placeholder: |
-        1. Нажал вот сюда '...'
-        2. Зашел вот сюда '....'
-        3. Настроил вот это '....'
-        4. Получил ошибку, неправильное поведение
+        1. 点击了这里 '...'
+        2. 进入了这里 '....'
+        3. 设置了这个 '....'
+        4. 得到了错误/异常行为
     validations:
       required: true
 
   - type: textarea
     id: expected-behavior
     attributes:
-      label: "🎯 Ожидаемый результат"
-      description: Какое у вас ожидание от выполненных действий? Как программа должна реагировать на управление?
+      label: "🎯 预期结果"
+      description: 你期望程序如何响应这些操作？
     validations:
       required: true
 
   - type: textarea
     id: environment
     attributes:
-      label: "💻 Параметры окружения и логи"
-      description: Скопируйте и вставьте сюда отчет из меню "Диагностика" --> "Окружение".
+      label: "💻 环境信息与日志"
+      description: 复制并粘贴「诊断」→「环境」菜单中的报告。
       placeholder: |
-        Вставьте отчета сюда...
-        Примечание: предварительно убедитесь, что в настройках указан DEBUG уровень логирования AWGM (если требуется для этой ошибки).
+        在此粘贴报告...
+        注意：如该错误需要，请先在设置中将 AWGM 日志级别设为 DEBUG。
     validations:
       required: true
 
   - type: checkboxes
     id: diagnostics-check
     attributes:
-      label: "📋 Проверка диагностических данных"
+      label: "📋 诊断数据确认"
       options:
-        - label: Я приложил полный отчет из меню "Диагностика" --> "Окружение" выше
+        - label: 我已在上方附上「诊断」→「环境」的完整报告
           required: true
-        - label: Я приложил файл логов роутера отдельно (если применимо)
+        - label: 我已单独附上路由器日志文件（如适用）
           required: false
 
   - type: textarea
     id: screenshots
     attributes:
-      label: "📸 Снимки экрана / Скриншоты"
-      description: Обязательно для визуальных проблем. Опционально для технических. Перетащите изображения или вставьте из буфера обмена.
+      label: "📸 截图"
+      description: 界面类问题必填，其他问题可选。可拖拽图片或从剪贴板粘贴。
     validations:
       required: false
 
   - type: textarea
     id: additional-context
     attributes:
-      label: "➕ Дополнительные данные"
-      description: Любая дополнительная информация, которая поможет быстрее найти и устранить проблему.
+      label: "➕ 其他信息"
+      description: 任何有助于更快定位和修复问题的补充信息。
     validations:
       required: false

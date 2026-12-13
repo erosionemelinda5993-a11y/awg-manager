@@ -44,7 +44,7 @@
   const delta = $derived(data ? change(data.samples, data.now, data.entries) : null);
   const rows = $derived(data ? groupRows(data.groups, names) : []);
 
-  const lang = $derived(locale.current === "ru" ? "ru-RU" : "en-US");
+  const lang = $derived(locale.current === "ru" ? "ru-RU" : locale.current === "zh-CN" ? "zh-CN" : "en-US");
   const fmt = (n: number) => n.toLocaleString(lang);
   const clock = (at: number) =>
     new Date(at * 1000).toLocaleTimeString(lang, {

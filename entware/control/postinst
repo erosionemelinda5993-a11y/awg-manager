@@ -52,18 +52,18 @@ fi
 echo ""
 if [ "$START_OK" = "1" ]; then
     echo "=========================================="
-    echo "  AWG Manager installed successfully!"
+    echo "  AWG Manager 中文版安装成功！"
     echo "=========================================="
     echo ""
-    echo "  Web UI: http://${ROUTER_IP}:${PORT}"
+    echo "  网页界面：http://${ROUTER_IP}:${PORT}"
 else
     echo "=========================================="
-    echo "  AWG Manager installed, but the service"
-    echo "  FAILED to start. Check the log and run:"
+    echo "  AWG Manager 已安装，但服务"
+    echo "  启动失败。请查看日志并执行："
     echo "    /opt/etc/init.d/S99awg-manager start"
     echo "=========================================="
 fi
 echo ""
-echo "  Commands:"
+echo "  常用命令："
 echo "    /opt/etc/init.d/S99awg-manager {start|stop|restart|status}"
 echo ""

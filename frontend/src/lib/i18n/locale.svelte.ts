@@ -1,5 +1,4 @@
 import {
-	baseLocale,
 	localStorageKey,
 	locales,
 	overwriteGetLocale,
@@ -14,6 +13,7 @@ export const LOCALES: readonly Locale[] = locales;
 
 /** Самоназвания языков — не переводятся, чтобы свой язык находился в любой локали. */
 export const LOCALE_LABELS: Record<Locale, string> = {
+	'zh-CN': '简体中文',
 	ru: 'Русский',
 	en: 'English',
 };
@@ -27,13 +27,14 @@ function readStoredLocale(): Locale | undefined {
 }
 
 /**
- * Стартовая локаль: явный выбор пользователя → ru (как strategy в
- * scripts/paraglide.mjs). Определяем сами, а не штатным getLocale() рантайма:
- * тот записывает найденную локаль в localStorage, а храним только явный выбор.
+ * Стартовая локаль: явный выбор пользователя → zh-CN (китайский форк:
+ * интерфейс по умолчанию китайский, ru/en доступны в переключателе).
+ * Определяем сами, а не штатным getLocale() рантайма: тот записывает
+ * найденную локаль в localStorage, а храним только явный выбор.
  */
 function detectLocale(): Locale {
-	if (typeof window === 'undefined') return baseLocale;
-	return readStoredLocale() ?? baseLocale;
+	if (typeof window === 'undefined') return 'zh-CN';
+	return readStoredLocale() ?? 'zh-CN';
 }
 
 let current = $state<Locale>(detectLocale());
@@ -44,8 +45,8 @@ let current = $state<Locale>(detectLocale());
 overwriteGetLocale(() => current);
 
 /** Формат дат и чисел: «авто» или явная локаль Intl. */
-export type DateFormat = 'auto' | 'ru-RU' | 'en-GB' | 'en-US';
-export const DATE_FORMATS: readonly DateFormat[] = ['auto', 'ru-RU', 'en-GB', 'en-US'];
+export type DateFormat = 'auto' | 'zh-CN' | 'ru-RU' | 'en-GB' | 'en-US';
+export const DATE_FORMATS: readonly DateFormat[] = ['auto', 'zh-CN', 'ru-RU', 'en-GB', 'en-US'];
 const DATE_FORMAT_KEY = 'awg-manager-date-format';
 
 function readDateFormat(): DateFormat {
@@ -61,11 +62,12 @@ function readDateFormat(): DateFormat {
 let dateFormatPref = $state<DateFormat>(readDateFormat());
 
 /**
- * «Авто»: русский интерфейс — ru-RU; английский — en-US, если первый
- * английский язык браузера американский, иначе en-GB (24 часа, день перед
- * месяцем, как в русском).
+ * «Авто»: китайский интерфейс — zh-CN, русский — ru-RU; английский — en-US,
+ * если первый английский язык браузера американский, иначе en-GB (24 часа,
+ * день перед месяцем, как в русском).
  */
 export function autoFormatLocale(): string {
+	if (current === 'zh-CN') return 'zh-CN';
 	if (current !== 'en') return 'ru-RU';
 	try {
 		const langs = navigator.languages?.length ? navigator.languages : [navigator.language];

@@ -4,14 +4,14 @@ ACTION="$1"
 
 # On upgrade: only stop awg-manager daemon, keep tunnels running
 if [ "$ACTION" = "upgrade" ]; then
-    echo "Upgrading awg-manager..."
-    echo "  Tunnels will continue running during upgrade."
+    echo "正在升级 awg-manager..."
+    echo "  升级期间隧道将继续运行。"
     /opt/etc/init.d/S99awg-manager stop 2>/dev/null || true
     exit 0
 fi
 
 # On remove: use awg-manager's own cleanup to properly delete tunnels
-echo "Removing awg-manager..."
+echo "正在卸载 awg-manager..."
 
 # Stop the daemon first (if running)
 /opt/etc/init.d/S99awg-manager stop 2>/dev/null || true
@@ -26,7 +26,7 @@ echo "Removing awg-manager..."
 # Строки о firc пишет --cleanup заново: файл от прерванного удаления — устаревший.
 rm -f /tmp/awg-manager-firc.note
 if [ -x /opt/bin/awg-manager ]; then
-    echo "Running awg-manager cleanup..."
+    echo "正在运行 awg-manager 清理..."
     /opt/bin/awg-manager --cleanup 2>&1 || true
 fi
 
@@ -37,7 +37,7 @@ fi
 # Идёт ПОСЛЕ остановки демона: живой демон вернул бы их на ближайшей сверке.
 POLICYTUN_HOOK=/opt/etc/ndm/netfilter.d/52-awgm-policytun-dns.sh
 if [ -f "$POLICYTUN_HOOK" ]; then
-    echo "Removing policy-tun DNS hook..."
+    echo "正在移除 policy-tun DNS 钩子..."
     rm -f "$POLICYTUN_HOOK"
 fi
 # Тот же перехват режима fakeip (свой тег) — без него у клиентов сегментов с
@@ -94,15 +94,15 @@ rm -f /tmp/awg-manager-router-login.json
 
 echo ""
 echo "=============================================="
-echo "  awg-manager has been removed."
+echo "  awg-manager 已卸载。"
 echo ""
 # Строки о пакете firc (остаётся установленным) пишет awg-manager --cleanup
 # вместе с уборкой прежнего рантайма; файла нет — пакета firc нет.
 [ -f /tmp/awg-manager-firc.note ] && cat /tmp/awg-manager-firc.note; rm -f /tmp/awg-manager-firc.note
-echo "  Settings and data preserved at:"
+echo "  设置和数据保留在："
 echo "    /opt/etc/awg-manager"
 echo ""
-echo "  Full removal (data, repo file):"
-echo "    https://hoaxisr.github.io/awg-manager-docs/install/#полное-удаление"
+echo "  完全卸载（数据、软件源配置）见："
+echo "    https://github.com/erosionemelinda5993-a11y/awg-manager#卸载"
 echo "=============================================="
 echo ""

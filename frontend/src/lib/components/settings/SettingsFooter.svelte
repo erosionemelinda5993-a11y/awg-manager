@@ -52,14 +52,14 @@
 		<div class="footer-link-group">
 			<div class="footer-doc-line">
 				<span class="footer-doc-label">{m.settings_footer_docs_label()}</span>
-				<a href="https://awgm.hoaxisr.ru" target="_blank" rel="noopener noreferrer">awgm.hoaxisr.ru</a>
+				<a href="https://github.com/erosionemelinda5993-a11y/awg-manager/tree/develop/docs" target="_blank" rel="noopener noreferrer">中文文档（GitHub）</a>
 			</div>
 			<div class="footer-links-line">
 				<a href="/terms">{m.settings_footer_terms()}</a>
 				<span class="footer-sep" aria-hidden="true">·</span>
 				<a
 					class="github-link"
-					href="https://github.com/hoaxisr/awg-manager"
+					href="https://github.com/erosionemelinda5993-a11y/awg-manager"
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={m.settings_footer_github_aria()}

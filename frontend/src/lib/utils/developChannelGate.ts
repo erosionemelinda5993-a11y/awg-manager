@@ -11,7 +11,8 @@ export const DEVELOP_CHANNEL_QUIZ_QUESTION_MS = 30 * 1000;
 export const DEVELOP_CHANNEL_LOCKOUT_MS = 30 * 60 * 1000;
 /** Shorter lockout in `yarn dev:mock` so the quiz flow can be exercised locally. */
 export const DEVELOP_CHANNEL_LOCKOUT_MOCK_MS = 30 * 1000;
-export const DEVELOP_CHANNEL_DOCS_URL = 'https://awgm.hoaxisr.ru/';
+export const DEVELOP_CHANNEL_DOCS_URL =
+	'https://github.com/erosionemelinda5993-a11y/awg-manager/tree/develop/docs';
 
 /** Shown as the only answer after copy/Ctrl+C during the quiz. */
 export function getDevelopChannelCopyCheatOptions(): string[] {

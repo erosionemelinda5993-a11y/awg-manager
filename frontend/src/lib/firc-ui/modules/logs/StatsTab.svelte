@@ -152,7 +152,7 @@
     return form === "one" ? one : form === "few" ? few : many;
   }
 
-  const fmt = (n: number) => n.toLocaleString(locale.current === "ru" ? "ru-RU" : "en-US");
+  const fmt = (n: number) => n.toLocaleString(locale.current === "ru" ? "ru-RU" : locale.current === "zh-CN" ? "zh-CN" : "en-US");
 
   function share(blocked: number, queries: number): string {
     const v = queries > 0 ? Math.round((blocked / queries) * 1000) / 10 : 0;

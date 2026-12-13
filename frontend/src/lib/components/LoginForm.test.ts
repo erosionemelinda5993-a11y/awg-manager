@@ -13,6 +13,7 @@ afterEach(() => {
 // входа меняет язык сразу и запоминает выбор, как и в настройках.
 describe('LoginForm: язык до входа', () => {
 	it('переключает форму на английский и обратно', async () => {
+		locale.set('ru');
 		render(LoginForm);
 
 		const en = screen.getByRole('button', { name: 'English' });
@@ -33,6 +34,7 @@ describe('LoginForm: язык до входа', () => {
 	});
 
 	it('подписывает группу переключателя для экранного диктора', () => {
+		locale.set('ru');
 		render(LoginForm);
 		expect(screen.getByRole('group', { name: 'Язык интерфейса' })).toBeTruthy();
 	});
