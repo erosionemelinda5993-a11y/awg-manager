@@ -1,8 +1,6 @@
 package api
 
 import (
-	"bytes"
-	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -11,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -163,18 +162,22 @@ func TestApplyConflict(t *testing.T) {
 	}
 }
 
-// indexDownloader — репозиторий, где лежит version без контрольной суммы.
+// indexDownloader — GitHub Release форка, где лежит version без digest
+// (китайский форк проверяет обновления по Release, а не по entware-индексу).
 type indexDownloader struct {
 	failingDownloader
 	version string
 }
 
 func (d indexDownloader) ReadAll(context.Context, downloader.Request) ([]byte, downloader.ResponseMeta, error) {
-	var buf bytes.Buffer
-	zw := gzip.NewWriter(&buf)
-	fmt.Fprintf(zw, "Package: awg-manager\nVersion: %s\nFilename: awg-manager_%s.ipk\n\n", d.version, d.version)
-	_ = zw.Close()
-	return buf.Bytes(), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
+	var assets []string
+	for _, arch := range []string{"mipsel-3.4", "mips-3.4", "aarch64-3.10", "amd64"} {
+		assets = append(assets, fmt.Sprintf(
+			`{"name":"awg-manager_%s_%s-kn.ipk","browser_download_url":"https://example.test/awg-manager_%s_%s-kn.ipk"}`,
+			d.version, arch, d.version, arch))
+	}
+	body := fmt.Sprintf(`{"tag_name":"v%s","assets":[%s]}`, d.version, strings.Join(assets, ","))
+	return []byte(body), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
 }
 
 // Версия из тела доходит до сервиса; тело без неё и пустое — прежний вызов.
