@@ -29,6 +29,7 @@
 	import { applyTraffic as singboxApplyTraffic, applyTrafficTotals as singboxApplyTrafficTotals, applyDelay as singboxApplyDelay } from '$lib/stores/singbox';
 	import { applySingboxMemory } from '$lib/stores/singboxMemory';
 	import { singboxRouter } from '$lib/stores/singboxRouter';
+	import { reloadStaleSingboxLists } from '$lib/stores/singboxStaleList';
 	import { fakeipTransition } from '$lib/stores/fakeipTransition';
 	import { invalidateResource, invalidateAll } from '$lib/stores/storeRegistry';
 	import { setDeviceProxyMissingTarget, clearDeviceProxyMissingTarget } from '$lib/stores/deviceproxy';
@@ -52,6 +53,8 @@
 	import '../app.css';
 
 	let { children }: { children: Snippet } = $props();
+
+	reloadStaleSingboxLists();
 
 	let mobileMenuOpen = $state(false);
 	let booting = $state(false);
@@ -167,6 +170,8 @@
 			// flows through api.checkConnectivity → updateConnectivity.
 
 			// Logs & ping-check streams — route by bucket to the correct store.
+			// Old backends (pre-2.9.10) didn't include bucket; default to "app"
+			// so the terminal still fills until the user upgrades.
 			onLogEntry: (data) => {
 				const bucket: LogBucket = data.bucket === 'singbox' ? 'singbox' : 'app';
 				logStoreFor(bucket).append(data);

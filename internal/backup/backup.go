@@ -40,10 +40,11 @@ type Manifest struct {
 // чтобы HTTP-обработчик мог ответить ошибкой ДО отправки заголовков и уже
 // потом стримить архив, не собирая его целиком в памяти.
 func CheckDataDir(dataDir string) error {
-	dataDir = filepath.Clean(strings.TrimSpace(dataDir))
-	if dataDir == "" {
+	trimmed := strings.TrimSpace(dataDir)
+	if trimmed == "" {
 		return fmt.Errorf("data-dir не задан")
 	}
+	dataDir = filepath.Clean(trimmed)
 	info, err := os.Stat(dataDir)
 	if err != nil {
 		return fmt.Errorf("data-dir: %w", err)
@@ -195,10 +196,11 @@ func Restore(dataDir string, r io.Reader) error {
 	defer restoreMu.Unlock()
 	restoring.Store(true)
 	defer restoring.Store(false)
-	dataDir = filepath.Clean(strings.TrimSpace(dataDir))
-	if dataDir == "" {
+	trimmed := strings.TrimSpace(dataDir)
+	if trimmed == "" {
 		return fmt.Errorf("data-dir не задан")
 	}
+	dataDir = filepath.Clean(trimmed)
 	_, statErr := os.Stat(dataDir)
 	created := os.IsNotExist(statErr)
 	if err := os.MkdirAll(dataDir, 0o755); err != nil {
@@ -328,7 +330,11 @@ func moveInto(src, dst, rel string) error {
 // руках пользователя, прежние данные он и так заменял, а новые — в этом файле;
 // лечится повторным восстановлением. Возвращает число удалённых каталогов.
 func PruneRestoreLeftovers(dataDir string) int {
-	dataDir = filepath.Clean(strings.TrimSpace(dataDir))
+	trimmed := strings.TrimSpace(dataDir)
+	if trimmed == "" {
+		return 0
+	}
+	dataDir = filepath.Clean(trimmed)
 	parent := filepath.Dir(dataDir)
 	n := 0
 	for _, pattern := range []string{
@@ -389,7 +395,7 @@ func shouldSkip(rel string) bool {
 	}
 	// Секрет устройства (ключ к шифротексту подписки Amnezia) в бэкап не
 	// едет: архив пользователь пересылает в поддержку и кладёт в облако.
-	// Писателя больше нет, миграция V41 (2.22) файл стирала — правило ловит то, что
+	// Писателя больше нет, миграция V41 файл стирает — правило ловит то, что
 	// стереть не удалось. Префикс — про карантинные и временные копии
 	// (.device-key.*), в них лежит тот же секрет.
 	if rel == storage.DeviceKeyFile || strings.HasPrefix(rel, storage.DeviceKeyFile+".") {
@@ -639,17 +645,6 @@ func validateStaging(dir string) error {
 	info, err := os.Stat(filepath.Join(dir, "settings.json"))
 	if err != nil || !info.Mode().IsRegular() {
 		return fmt.Errorf("в архиве нет settings.json — это не резервная копия awg-manager")
-	}
-	// 3.x не мигрирует настройки старше 2.22.0: такой архив демон не поднимет.
-	raw, err = os.ReadFile(filepath.Join(dir, "settings.json"))
-	if err != nil {
-		return err
-	}
-	var settings struct {
-		SchemaVersion int `json:"schemaVersion"`
-	}
-	if json.Unmarshal(raw, &settings) != nil || settings.SchemaVersion < storage.CurrentSchemaVersion {
-		return errors.New("копия снята версией старше 2.22.0: восстановите её на 2.22.0 и снимите новую")
 	}
 	return nil
 }

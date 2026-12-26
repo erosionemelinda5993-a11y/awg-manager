@@ -105,6 +105,8 @@ type Orchestrator struct {
 	// tunnelLockOwner: tunnelID -> lockHolder, кто держит tunnelMu.
 	tunnelLockOwner sync.Map
 
+	tunnelFreed atomic.Pointer[func(tunnelID string)] // см. SetTunnelFreed
+
 	// Executors (no decision logic, only execution)
 	store    *storage.AWGTunnelStore
 	kernelOp ops.Operator
@@ -274,7 +276,7 @@ func (o *Orchestrator) SetSupportsASC(fn func() bool) {
 // the next lifecycle event and triggers NDMS "interface has no
 // assigned profile" warnings.
 //
-// Runtime-only fields (Running, Monitoring, quiescentUntil,
+// Runtime-only fields (Running, quiescentUntil,
 // lastConfRunningAt, absorbedDisabledAt, recheckScheduled) live only in the orchestrator's cache, so they are preserved across
 // the refresh — reloading them from storage would clobber the action
 // layer's view of the world.
@@ -289,7 +291,6 @@ func (o *Orchestrator) RefreshTunnelState(tunnelID string) {
 	fresh := tunnelStateFromStored(stored)
 	if cur, ok := o.state.tunnels[tunnelID]; ok {
 		fresh.Running = cur.Running
-		fresh.Monitoring = cur.Monitoring
 		fresh.quiescentUntil = cur.quiescentUntil
 		fresh.lastConfRunningAt = cur.lastConfRunningAt
 		fresh.absorbedDisabledAt = cur.absorbedDisabledAt
@@ -327,10 +328,6 @@ func (o *Orchestrator) LoadState(ctx context.Context) {
 		} else if t.Backend != "nativewg" {
 			info := o.stateMgr.GetState(ctx, t.ID)
 			t.Running = info.State == tunnel.StateRunning
-		}
-
-		if t.Running && t.PingCheck != nil && t.PingCheck.Enabled {
-			t.Monitoring = true
 		}
 	}
 }
@@ -940,6 +937,7 @@ func (o *Orchestrator) lockBusyErr(tunnelID, owner, reason string) error {
 // существовавший ID туннеля (пул номеров OpkgTun конечен — см.
 // opkgtun.Ceiling).
 func (o *Orchestrator) unlockTunnel(tunnelID string) {
+	freed := false
 	if hAny, ok := o.tunnelLockOwner.LoadAndDelete(tunnelID); ok {
 		h := hAny.(*lockHolder)
 		held := time.Since(h.since)
@@ -947,6 +945,7 @@ func (o *Orchestrator) unlockTunnel(tunnelID string) {
 		// держание само по себе штатно: boot/reconnect на медленном NDMS
 		// переваливает за tunnelLockTimeout каждый ребут.
 		if refused := h.refused.Load(); refused > 0 {
+			freed = true
 			o.appLog.Warn("tunnel-lock", tunnelID,
 				fmt.Sprintf("освобождён: %s держал %s, отказано попыткам: %d",
 					h.owner, held.Round(time.Second), refused))
@@ -961,7 +960,15 @@ func (o *Orchestrator) unlockTunnel(tunnelID string) {
 		default: // already released — no-op
 		}
 	}
+	if fn := o.tunnelFreed.Load(); freed && fn != nil {
+		(*fn)(tunnelID)
+	}
 }
+
+// SetTunnelFreed подключает коллбэк «освободился туннель, которому кому-то
+// отказали»: отказанный может повторить по причине, а не по таймеру. Обязан
+// быть неблокирующим.
+func (o *Orchestrator) SetTunnelFreed(fn func(tunnelID string)) { o.tunnelFreed.Store(&fn) }
 
 // executeActions executes a list of actions sequentially.
 // Updates state cache after each successful action.
@@ -1155,17 +1162,12 @@ func (o *Orchestrator) updateState(action Action) {
 		}
 	case ActionStopKernel, ActionStopNativeWG:
 		t.Running = false
-		t.Monitoring = false
 		t.ActiveWAN = ""
 		o.appLog.Debug("boot-trace", t.ID, fmt.Sprintf("tunnel-stop action=%d", action.Type))
 	case ActionSuspendProxy, ActionSuspendKernel:
 		// Keep t.Running=true so the next WANUp picks Resume/Reconcile,
 		// not a fresh ColdStart. Keep ActiveWAN so a duplicate WANDown
 		// for the same iface does not re-trigger failover.
-	case ActionStartMonitoring:
-		t.Monitoring = true
-	case ActionStopMonitoring:
-		t.Monitoring = false
 	case ActionDeleteKernel, ActionDeleteNativeWG:
 		delete(o.state.tunnels, action.Tunnel)
 	}
@@ -1208,6 +1210,13 @@ func (o *Orchestrator) updateState(action Action) {
 			o.bus.PublishInvalidated(events.ResourceTunnels, "deleted")
 		}
 	}
+}
+
+// NoteStopped сообщает, что туннель остановлен мимо оркестратора и поднять его
+// не удалось: иначе кэш считал бы его работающим и «Запустить» был бы пустым.
+// Зовут под WithTunnelLock.
+func (o *Orchestrator) NoteStopped(tunnelID string) {
+	o.updateState(Action{Type: ActionStopNativeWG, Tunnel: tunnelID})
 }
 
 // QuiescentUntil returns the tunnel's current boot-quiescence deadline (the

@@ -76,6 +76,9 @@ func (a *app) setupTunnels() {
 		IsOS5:   osdetect.Is5,
 	})
 
+	// До первого чтения стора туннелей оркестратором и мониторингом.
+	a.cleanRemovedIntegrations(context.Background())
+
 	a.operator = ops.NewOperator(a.ndmsQueries, a.ndmsCommands, a.wgClient, a.backendImpl, firewallMgr)
 
 	// Create NativeWG operator

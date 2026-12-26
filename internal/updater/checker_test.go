@@ -2,6 +2,7 @@ package updater
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"runtime"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/hoaxisr/awg-manager/internal/downloader"
+	"github.com/hoaxisr/awg-manager/internal/sys/opkg"
 )
 
 // --- archSuffix sanity check (the function lives in repo.go now) ---
@@ -58,7 +60,7 @@ func githubReleaseJSON(version string) string {
 	arch := archSuffix()
 	return `{"tag_name":"v` + version + `","assets":[` +
 		`{"name":"awgmautolist_` + version + `_` + arch + `-kn.ipk","browser_download_url":"https://example.test/awgmautolist.ipk","digest":"sha256:aaaa"},` +
-		`{"name":"awg-manager_` + version + `_` + arch + `-kn.ipk","browser_download_url":"https://example.test/awg-manager_` + version + `_` + arch + `-kn.ipk","digest":"sha256:bbbb"}]}`
+		`{"name":"awg-manager_` + version + `_` + arch + `-kn.ipk","browser_download_url":"https://example.test/awg-manager_` + version + `_` + arch + `-kn.ipk","digest":"sha256:` + fakeIPKSum + `"}]}`
 }
 
 // withMockGitHub points forkReleaseAPIURL at srv.URL for the test duration.
@@ -102,8 +104,8 @@ func TestCheck_UpdateAvailable(t *testing.T) {
 	if info.DownloadURL != wantURL {
 		t.Errorf("DownloadURL = %q, want %q", info.DownloadURL, wantURL)
 	}
-	if info.SHA256 != "bbbb" {
-		t.Errorf("SHA256 = %q, want bbbb (digest без префикса sha256:)", info.SHA256)
+	if info.SHA256 != fakeIPKSum {
+		t.Errorf("SHA256 = %q, want %q (digest без префикса sha256:)", info.SHA256, fakeIPKSum)
 	}
 	if info.Error != "" {
 		t.Errorf("unexpected error: %s", info.Error)
@@ -222,17 +224,18 @@ func TestDownloadPackage_DevelopAutolist(t *testing.T) {
 	arch := archSuffix()
 	archDir := archSuffixToRepoDir(arch)
 	ipk := "awgmautolist_2.21.1+r5_" + arch + "-kn.ipk"
-	packages := "Package: awgmautolist\nVersion: 2.21.1+r5\nFilename: " + ipk + "\n"
+	packages := "Package: awgmautolist\nVersion: 2.21.1+r5\nFilename: " + ipk + "\nSHA256sum: " + fakeIPKSum + "\n"
 	var indexReq downloader.Request
 	var fileReq downloader.FileRequest
+	download := fakeIPKDownload(t)
 	dl := &fakeDownloader{
 		readAllFn: func(_ context.Context, req downloader.Request) ([]byte, downloader.ResponseMeta, error) {
 			indexReq = req
 			return gzipBytes(t, packages), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
 		},
-		downloadFileFn: func(_ context.Context, req downloader.FileRequest) (downloader.FileResult, error) {
+		downloadFileFn: func(ctx context.Context, req downloader.FileRequest) (downloader.FileResult, error) {
 			fileReq = req
-			return downloader.FileResult{}, nil
+			return download(ctx, req)
 		},
 	}
 	svc := &Service{downloader: dl}
@@ -254,15 +257,16 @@ func TestDownloadPackage_DevelopAutolist(t *testing.T) {
 func TestDownloadPackage_StableFirc(t *testing.T) {
 	arch := archSuffix()
 	ipk := "firc_0.9.1-1_entware_" + arch + "_kn.ipk"
-	packages := "Package: firc\nVersion: 0.9.1-1\nFilename: " + ipk + "\n"
+	packages := "Package: firc\nVersion: 0.9.1-1\nFilename: " + ipk + "\nSHA256sum: " + fakeIPKSum + "\n"
 	var fileReq downloader.FileRequest
+	download := fakeIPKDownload(t)
 	dl := &fakeDownloader{
 		readAllFn: func(_ context.Context, _ downloader.Request) ([]byte, downloader.ResponseMeta, error) {
 			return gzipBytes(t, packages), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
 		},
-		downloadFileFn: func(_ context.Context, req downloader.FileRequest) (downloader.FileResult, error) {
+		downloadFileFn: func(ctx context.Context, req downloader.FileRequest) (downloader.FileResult, error) {
 			fileReq = req
-			return downloader.FileResult{}, nil
+			return download(ctx, req)
 		},
 	}
 	svc := &Service{downloader: dl}
@@ -275,9 +279,26 @@ func TestDownloadPackage_StableFirc(t *testing.T) {
 	}
 }
 
+// Без контрольной суммы в индексе пакет не скачивается — ни панель, ни модули.
+func TestDownloadPackage_RefusesWithoutChecksum(t *testing.T) {
+	packages := "Package: firc\nVersion: 0.9.1-1\nFilename: firc_0.9.1-1.ipk\n"
+	svc := &Service{downloader: &fakeDownloader{
+		readAllFn: func(_ context.Context, _ downloader.Request) ([]byte, downloader.ResponseMeta, error) {
+			return gzipBytes(t, packages), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
+		},
+		downloadFileFn: func(_ context.Context, _ downloader.FileRequest) (downloader.FileResult, error) {
+			t.Error("пакет без суммы скачан")
+			return downloader.FileResult{}, nil
+		},
+	}}
+	if _, err := svc.DownloadPackage(context.Background(), "stable", "firc"); !errors.Is(err, opkg.ErrNoChecksum) || !strings.Contains(err.Error(), "firc") {
+		t.Fatalf("err = %v, want отказ с причиной", err)
+	}
+}
+
 // Индекс, подсунувший под именем пакета чужой файл, отвергается.
 func TestDownloadPackage_RejectsForeignFilename(t *testing.T) {
-	packages := "Package: firc\nVersion: 0.9.1-1\nFilename: awg-manager_9.9.9_x.ipk\n"
+	packages := "Package: firc\nVersion: 0.9.1-1\nFilename: awg-manager_9.9.9_x.ipk\nSHA256sum: " + fakeIPKSum + "\n"
 	dl := &fakeDownloader{
 		readAllFn: func(_ context.Context, _ downloader.Request) ([]byte, downloader.ResponseMeta, error) {
 			return gzipBytes(t, packages), downloader.ResponseMeta{StatusCode: http.StatusOK}, nil
